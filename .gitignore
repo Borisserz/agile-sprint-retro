@@ -5,8 +5,9 @@ node_modules/
 logs/
 .idea/
 .vscode/
-report/
-docs/
-
-scripts/
+.tmp-pz/
 .worktrees/
+client/
+docs/
+report/
+scripts/
