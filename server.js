@@ -40,7 +40,11 @@ app.use((err, req, res, next) => {
 async function start() {
   assertJwtConfiguration();
   await sequelize.authenticate();
-  await connectMongo();
+  if (process.env.SKIP_MONGO === 'true' && process.env.NODE_ENV !== 'production') {
+    console.warn('MongoDB connection skipped (SKIP_MONGO=true in non-production)');
+  } else {
+    await connectMongo();
+  }
 
   const server = http.createServer(app);
   attachSockets(server);

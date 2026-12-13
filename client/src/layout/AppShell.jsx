@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ChangePasswordForm from '../components/ChangePasswordForm';
+import { BrandMark, IconLogOut } from '../components/Icons';
 
 export default function AppShell({ children, mode = 'app' }) {
   const { user, status, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const authed = status === 'authenticated';
+  const initial = (user?.email || 'U').slice(0, 1).toUpperCase();
 
   function closeMenu() {
     setMenuOpen(false);
@@ -17,7 +19,7 @@ export default function AppShell({ children, mode = 'app' }) {
       <header className="site-nav" role="banner">
         <div className="site-nav-inner">
           <Link to={authed ? '/sprints' : '/'} className="site-brand" onClick={closeMenu}>
-            <span className="brand-mark" aria-hidden="true" />
+            <BrandMark size={32} />
             <span className="site-brand-text">
               <span className="site-brand-kicker">Agile</span>
               <span className="site-brand-name">Sprint Retro</span>
@@ -70,12 +72,16 @@ export default function AppShell({ children, mode = 'app' }) {
 
             {authed && (
               <div className="site-nav-session">
-                <span className="session-user">
-                  {user?.email || 'signed in'}
-                  {user?.role ? ` · ${user.role}` : ''}
-                </span>
+                <div className="session-pill">
+                  <span className="session-avatar" aria-hidden="true">
+                    {initial}
+                  </span>
+                  <span className="session-user">{user?.email || 'signed in'}</span>
+                  {user?.role && <span className="session-role">{user.role}</span>}
+                </div>
                 <ChangePasswordForm />
-                <button type="button" className="btn btn-quiet" onClick={signOut}>
+                <button type="button" className="btn btn-quiet btn--sm" onClick={signOut}>
+                  <IconLogOut size={14} />
                   Log out
                 </button>
               </div>

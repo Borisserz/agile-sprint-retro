@@ -24,19 +24,7 @@ export default function LoginPage() {
           </div>
         </div>
       ) : (
-        <>
-          <LoginForm onSignedIn={clearBootError} />
-          {notice && (
-            <p className="banner banner--ok auth-toast" role="status">
-              {notice}
-            </p>
-          )}
-          {bootError && (
-            <p className="banner banner--error auth-toast" role="alert">
-              {bootError}
-            </p>
-          )}
-        </>
+        <LoginForm onSignedIn={clearBootError} notice={notice} bootError={bootError} />
       )}
     </AppShell>
   );

@@ -54,10 +54,13 @@ export default function RetroPage() {
   if (error || !sprint) {
     return (
       <AppShell mode="auth">
-        <main className="room login-room">
-          <section className="rail login-panel">
-            <h1>Sprint not found</h1>
-            <p className="banner banner--error" role="alert">
+        <main className="login-room">
+          <section className="login-panel">
+            <div className="rail-head">
+              <p className="rail-tag">Error</p>
+              <h1>Sprint not found</h1>
+            </div>
+            <p className="banner banner--error" role="alert" style={{ marginTop: '1rem' }}>
               {error || 'Missing sprint'}
             </p>
             <Link className="btn btn-main" to="/sprints">

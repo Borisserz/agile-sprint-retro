@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { getErrorMessage, register } from '../api';
 import AppShell from '../layout/AppShell';
 import { useAuth } from '../context/AuthContext';
+import { IconArrowRight, IconEye, IconEyeOff } from '../components/Icons';
 
 export default function RegisterPage() {
   const { status } = useAuth();
@@ -10,6 +11,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -44,12 +46,12 @@ export default function RegisterPage() {
 
   return (
     <AppShell mode="auth">
-      <main className="room login-room">
-        <section className="rail login-panel" aria-labelledby="register-title">
+      <main className="login-room">
+        <section className="login-panel" aria-labelledby="register-title">
           <div className="rail-head">
             <p className="rail-tag">Auth</p>
             <h1 id="register-title">Create account</h1>
-            <p>Register as a team member</p>
+            <p>Register as a team member (min 8 characters)</p>
           </div>
           <form className="compose" onSubmit={onSubmit}>
             <label>
@@ -59,26 +61,38 @@ export default function RegisterPage() {
                 name="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                placeholder="member@team.local"
                 required
                 autoComplete="username"
               />
             </label>
             <label>
               Password
-              <input
-                type="password"
-                name="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={8}
-                autoComplete="new-password"
-              />
+              <div className="input-wrap">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  name="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                />
+                <button
+                  type="button"
+                  className="input-addon-btn"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword((v) => !v)}
+                >
+                  {showPassword ? <IconEyeOff size={16} /> : <IconEye size={16} />}
+                </button>
+              </div>
             </label>
             <label>
               Confirm password
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 name="confirm"
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
@@ -95,6 +109,7 @@ export default function RegisterPage() {
             <div className="compose-actions">
               <button type="submit" className="btn btn-main" disabled={loading}>
                 {loading ? 'Creating…' : 'Register'}
+                <IconArrowRight size={15} />
               </button>
             </div>
             <p className="login-hint">

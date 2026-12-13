@@ -52,7 +52,11 @@ export function fetchSprint(id, store = 'pg') {
   return api.get(`${sprintBasePath(store)}/${id}`).then(withNormalizedOne);
 }
 
-/** PG: HTTP QUERY. Mongo: GET all + local filter (no QUERY on /mongo). */
+/**
+ * Server-side search/filter.
+ * PG uses GET query params (CDN-safe behind Render/Cloudflare). HTTP QUERY remains on the server for Lab 1 demos.
+ * Mongo uses GET all + local filter.
+ */
 export async function searchSprints({ search, status, store = 'pg' } = {}) {
   if (store === 'mongo') {
     const response = await fetchSprints('mongo');
@@ -62,10 +66,10 @@ export async function searchSprints({ search, status, store = 'pg' } = {}) {
     };
   }
 
-  const body = {};
-  if (search !== undefined && search !== '') body.search = search;
-  if (status !== undefined && status !== 'all') body.status = status;
-  const response = await api.request({ method: 'QUERY', url: '/sprints', data: body });
+  const params = {};
+  if (search !== undefined && search !== '') params.search = search;
+  if (status !== undefined && status !== 'all') params.status = status;
+  const response = await api.get('/sprints', { params });
   return withNormalizedList(response);
 }
 

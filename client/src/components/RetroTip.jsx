@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { fetchRetroTip } from '../services/tipsCache';
+import { IconRefresh, IconSparkles } from './Icons';
 
 export default function RetroTip() {
   const [tip, setTip] = useState(null);
@@ -33,25 +34,29 @@ export default function RetroTip() {
 
   return (
     <aside className="retro-tip" aria-labelledby="retro-tip-title">
-      <div className="retro-tip__head">
-        <p className="retro-tip__tag" id="retro-tip-title">
-          Retro tip
-        </p>
-        <button
-          type="button"
-          className="btn btn-quiet retro-tip__refresh"
-          onClick={() => load(true)}
-          disabled={meta.loading}
-        >
-          {meta.loading ? 'Loading…' : 'New tip'}
-        </button>
+      <div className="retro-tip__content">
+        <div className="retro-tip__head">
+          <p className="retro-tip__tag" id="retro-tip-title">
+            <IconSparkles size={14} />
+            Retro tip
+          </p>
+          <p className="retro-tip__meta">
+            {meta.online ? 'Online' : 'Offline'}
+            {tip?.fromCache ? ' · cached' : ''}
+            {tip?.source ? ` · ${tip.source}` : ''}
+          </p>
+        </div>
+        <p className="retro-tip__text">{tip?.tip || '…'}</p>
       </div>
-      <p className="retro-tip__text">{tip?.tip || '…'}</p>
-      <p className="retro-tip__meta">
-        {meta.online ? 'Online' : 'Offline'}
-        {tip?.fromCache ? ' · from cache' : ''}
-        {tip?.source ? ` · ${tip.source}` : ''}
-      </p>
+      <button
+        type="button"
+        className="btn btn-quiet btn--sm retro-tip__refresh"
+        onClick={() => load(true)}
+        disabled={meta.loading}
+      >
+        <IconRefresh size={14} />
+        {meta.loading ? 'Loading…' : 'New tip'}
+      </button>
     </aside>
   );
 }

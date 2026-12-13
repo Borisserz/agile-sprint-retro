@@ -1,5 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { IconArrowRight, IconCheck, IconClose, IconStar } from './Icons';
+
+const HEALTH_LABELS = {
+  1: 'Needs attention',
+  2: 'Rocky',
+  3: 'Steady',
+  4: 'Strong',
+  5: 'Great',
+};
 
 function toDate(value) {
   if (!value) return '—';
@@ -9,6 +18,8 @@ function toDate(value) {
 }
 
 export default function SprintModal({ sprint, health = 0, onHealthChange, onClose, onOpenRetro }) {
+  const [hoverStar, setHoverStar] = useState(0);
+
   useEffect(() => {
     function onKey(e) {
       if (e.key === 'Escape') onClose();
@@ -25,6 +36,10 @@ export default function SprintModal({ sprint, health = 0, onHealthChange, onClos
   if (!sprint) return null;
 
   const items = Array.isArray(sprint.actionItems) ? sprint.actionItems : [];
+  const doneCount = items.filter((item) => item.done).length;
+  const pct = items.length > 0 ? Math.round((doneCount / items.length) * 100) : 0;
+  const activeRating = hoverStar || health;
+  const displayScore = activeRating;
 
   return createPortal(
     <div className="sprint-modal" role="presentation" onClick={onClose}>
@@ -42,8 +57,13 @@ export default function SprintModal({ sprint, health = 0, onHealthChange, onClos
               {sprint.name}
             </h2>
           </div>
-          <button type="button" className="btn btn-quiet" onClick={onClose} aria-label="Close">
-            Close
+          <button
+            type="button"
+            className="btn btn-ghost btn--icon"
+            onClick={onClose}
+            aria-label="Close modal"
+          >
+            <IconClose size={17} />
           </button>
         </header>
 
@@ -77,31 +97,53 @@ export default function SprintModal({ sprint, health = 0, onHealthChange, onClos
 
           <section className="sprint-modal__health" aria-label="Sprint health rating">
             <p className="sprint-modal__health-label">Team health (local)</p>
-            <div className="sprint-modal__stars" role="group" aria-label="Rate sprint health">
+            <div
+              className="sprint-modal__stars"
+              role="group"
+              aria-label="Rate sprint health"
+              onMouseLeave={() => setHoverStar(0)}
+            >
               {[1, 2, 3, 4, 5].map((n) => (
                 <button
                   key={n}
                   type="button"
-                  className={`sprint-modal__star${health >= n ? ' is-on' : ''}`}
+                  className={`sprint-modal__star${activeRating >= n ? ' is-on' : ''}`}
                   aria-pressed={health >= n}
                   aria-label={`${n} of 5`}
+                  onMouseEnter={() => setHoverStar(n)}
                   onClick={() => onHealthChange(health === n ? 0 : n)}
                 >
-                  ★
+                  <IconStar size={18} filled={activeRating >= n} />
                 </button>
               ))}
+              <span className="sprint-modal__health-val">
+                {displayScore ? `${displayScore}/5 · ${HEALTH_LABELS[displayScore]}` : 'Not rated'}
+              </span>
             </div>
           </section>
 
           <section className="sprint-modal__actions" aria-labelledby="modal-actions-title">
-            <h3 id="modal-actions-title">Action items</h3>
+            <div className="action-items-head">
+              <h3 id="modal-actions-title">Action items ({items.length})</h3>
+              {items.length > 0 && (
+                <div className="action-items-meta">
+                  <div className="action-items-progress" aria-hidden="true">
+                    <span className="action-items-bar" style={{ width: `${pct}%` }} />
+                  </div>
+                  <span className="action-items-count">
+                    {doneCount}/{items.length}
+                  </span>
+                </div>
+              )}
+            </div>
             {items.length === 0 ? (
               <p className="sprint-modal__empty">No action items yet.</p>
             ) : (
               <ul className="sprint-modal__list">
                 {items.map((item) => (
                   <li key={item.id} className={item.done ? 'is-done' : undefined}>
-                    {item.title}
+                    {item.done && <IconCheck size={14} />}
+                    <span>{item.title}</span>
                   </li>
                 ))}
               </ul>
@@ -110,8 +152,12 @@ export default function SprintModal({ sprint, health = 0, onHealthChange, onClos
         </article>
 
         <footer className="sprint-modal__footer">
+          <button type="button" className="btn btn-quiet" onClick={onClose}>
+            Close
+          </button>
           <button type="button" className="btn btn-main" onClick={onOpenRetro}>
             Open retro
+            <IconArrowRight size={15} />
           </button>
         </footer>
       </div>
