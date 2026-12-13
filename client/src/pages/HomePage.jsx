@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import AppShell from '../layout/AppShell';
 import { useAuth } from '../context/AuthContext';
+import { useServerWarmup } from '../hooks/useServerWarmup';
 import {
   IconArrowRight,
   IconArrowUp,
@@ -50,6 +51,8 @@ export default function HomePage() {
   const { status } = useAuth();
   const [previewTab, setPreviewTab] = useState('board');
   const [demoVoted, setDemoVoted] = useState(false);
+
+  useServerWarmup();
 
   useEffect(() => {
     document.title = 'Sprint Retro';

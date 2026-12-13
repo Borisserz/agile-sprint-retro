@@ -3,6 +3,8 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { getErrorMessage, register } from '../api';
 import AppShell from '../layout/AppShell';
 import { useAuth } from '../context/AuthContext';
+import { useServerWarmup } from '../hooks/useServerWarmup';
+import ServerStatusBanner from '../components/ServerStatusBanner';
 import { IconArrowRight, IconEye, IconEyeOff } from '../components/Icons';
 
 export default function RegisterPage() {
@@ -14,6 +16,7 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const { serverState, retryWarmup } = useServerWarmup();
 
   if (status === 'authenticated') {
     return <Navigate to="/sprints" replace />;
@@ -53,6 +56,7 @@ export default function RegisterPage() {
             <h1 id="register-title">Create account</h1>
             <p>Register as a team member (min 8 characters)</p>
           </div>
+          <ServerStatusBanner serverState={serverState} onRetry={retryWarmup} />
           <form className="compose" onSubmit={onSubmit}>
             <label>
               Email
@@ -108,7 +112,7 @@ export default function RegisterPage() {
             )}
             <div className="compose-actions">
               <button type="submit" className="btn btn-main" disabled={loading}>
-                {loading ? 'Creating…' : 'Register'}
+                {loading ? (serverState === 'waking' ? 'Waking server…' : 'Creating…') : 'Register'}
                 <IconArrowRight size={15} />
               </button>
             </div>

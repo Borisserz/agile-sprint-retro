@@ -802,6 +802,57 @@ input[type="checkbox"] {
   color: var(--color-accent);
 }
 
+.server-status {
+  margin-top: var(--space-sm);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-line);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  animation: toast-in var(--dur-short) var(--ease-out) both;
+}
+
+.server-status-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.server-status-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: currentColor;
+}
+
+.server-status--waking {
+  background: var(--color-planned-soft);
+  border-color: var(--color-planned-border);
+  color: var(--color-planned);
+}
+
+.server-status--waking .server-status-dot {
+  animation: boot-pulse 1.2s var(--ease-out) infinite;
+}
+
+.server-status--ready {
+  background: var(--color-ok-surface);
+  border-color: var(--color-ok-border);
+  color: var(--color-ok);
+}
+
+.server-status--offline {
+  background: var(--color-danger-surface);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
+}
+
 /* —— Workspace / Board —— */
 .room {
   position: relative;
@@ -2397,6 +2448,8 @@ input[type="checkbox"] {
   .typing-dots span,
   .password-popover,
   .toast-banner,
+  .server-status,
+  .server-status--waking .server-status-dot,
   .nav-toggle span:not(.visually-hidden) {
     animation: none !important;
     transition-duration: 1ms !important;

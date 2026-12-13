@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getErrorMessage } from '../api';
 import { useAuth } from '../context/AuthContext';
+import { useServerWarmup } from '../hooks/useServerWarmup';
+import ServerStatusBanner from './ServerStatusBanner';
 import { IconArrowRight, IconEye, IconEyeOff } from './Icons';
 
 const DEMO_ACCOUNTS = [
@@ -16,6 +18,7 @@ export default function LoginForm({ onSignedIn, notice, bootError }) {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const { serverState, retryWarmup } = useServerWarmup();
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -72,6 +75,8 @@ export default function LoginForm({ onSignedIn, notice, bootError }) {
             ))}
           </div>
 
+          <ServerStatusBanner serverState={serverState} onRetry={retryWarmup} />
+
           <form className="compose" onSubmit={onSubmit}>
             <label>
               Email
@@ -113,7 +118,7 @@ export default function LoginForm({ onSignedIn, notice, bootError }) {
             )}
             <div className="compose-actions">
               <button type="submit" className="btn btn-main" disabled={loading}>
-                {loading ? 'Signing in…' : 'Sign in'}
+                {loading ? (serverState === 'waking' ? 'Waking server…' : 'Signing in…') : 'Sign in'}
                 <IconArrowRight size={15} />
               </button>
             </div>

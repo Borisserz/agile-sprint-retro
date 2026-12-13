@@ -6,9 +6,22 @@ import {
   sprintBasePath,
 } from './sprintSource';
 
+const RETRY_DELAYS_MS = [2500, 4500, 6500];
+const RETRYABLE_STATUSES = new Set([502, 503, 504]);
+
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
 });
+
+function emitWarming(attempt) {
+  if (typeof window !== 'undefined' && typeof CustomEvent === 'function') {
+    window.dispatchEvent(new CustomEvent('sprint-retro:api-warming', { detail: { attempt } }));
+  }
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
@@ -17,6 +30,33 @@ api.interceptors.request.use((config) => {
   }
   return config;
 });
+
+api.interceptors.response.use(
+  (response) => {
+    if (response?.config?.__retryCount > 0) {
+      emitWarming(0);
+    }
+    return response;
+  },
+  async (err) => {
+    const config = err?.config;
+    const status = err?.response?.status;
+    const transient = !err?.response || RETRYABLE_STATUSES.has(status);
+    const attempt = Number(config?.__retryCount || 0);
+
+    if (config && !config.__skipRetry && transient && attempt < RETRY_DELAYS_MS.length) {
+      config.__retryCount = attempt + 1;
+      emitWarming(config.__retryCount);
+      await sleep(RETRY_DELAYS_MS[attempt]);
+      return api.request(config);
+    }
+
+    if (attempt > 0) {
+      emitWarming(0);
+    }
+    return Promise.reject(err);
+  },
+);
 
 function withNormalizedList(response) {
   return {
@@ -102,6 +142,10 @@ export function fetchProfile() {
 }
 
 export function getErrorMessage(err) {
+  const status = err?.response?.status;
+  if (!err?.response || RETRYABLE_STATUSES.has(status)) {
+    return 'Server is waking up or temporarily unavailable. Wait a few seconds and try again.';
+  }
   return err?.response?.data?.error || err?.message || 'Request failed';
 }
 
