@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import PrivateRoute from './routes/PrivateRoute';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
@@ -31,6 +32,18 @@ function HomeGate() {
 }
 
 export default function App() {
+  const location = useLocation();
+  const prevUrlRef = useRef(`${location.pathname}${location.search}`);
+
+  useEffect(() => {
+    const nextUrl = `${location.pathname}${location.search}`;
+    if (prevUrlRef.current === nextUrl) return;
+    prevUrlRef.current = nextUrl;
+    if (typeof window !== 'undefined' && typeof window.ym === 'function') {
+      window.ym(115104802, 'hit', window.location.href);
+    }
+  }, [location.pathname, location.search]);
+
   return (
     <div className="viewport">
       <div className="viewport-bg" aria-hidden="true" />
